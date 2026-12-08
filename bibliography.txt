@@ -19,5 +19,5 @@ slicker.me - https://slicker.me/javascript/physics/physics_engine.htm - let push
 Rayquaza01 - https://itch.io/post/7905667 - this.picks = Phaser.Utils.Array.Shuffle(upgrade_list.slice()).slice(0, 3)
 ComicallyUnfunny - https://forum.godotengine.org/t/i-am-coding-a-roguelike-but-i-dont-know-how-to-get-the-upgrades-system-started/129138 - apply: player_tank => player_tank.spd *= 1.1
 
-5. Finding sources, consulting on how phase works, planning the overall structure of the code, and building this bibliography.
+5. Finding sources, consulting on how phase works, planning the overall structure of the code, and building this bibliography, and a big help making certain math algorithms work here.
 Qwen 
