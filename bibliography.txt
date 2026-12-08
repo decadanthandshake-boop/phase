@@ -1,0 +1,23 @@
+Bibliography
+
+1. Triangle wall-sliding (moveTri)
+coolerthanbatman123 - https://devforum.roblox.com/t/issue-with-custom-character-controller/1039681 - if (toward == -1 && center_dist >= wall - 1 && out_x * move_x + out_y * move_y > 0) {
+GDQuest - https://www.gdquest.com/library/glossary/dot_product - if (slide_x * move_x + slide_y * move_y < 0) {
+
+2. Movement turned relative to a direction (moveAndAim, moveSquare)
+Alan Zucconi - https://www.alanzucconi.com/?p=4412 - player_tank.x += (cos * fwd - sin * side) * player_tank.spd * sec
+Catfang007 - https://discussions.unity.com/t/enemy-ai-orbit-strafe-around-player/575271 - let move_x = -in_y * e.orbit_dir + in_x * pull
+Firefly74 - https://forums.unrealengine.com/t/player-spirals-away-from-object-when-rotating-around-it/411514 - let pull = d > cfg.sq.orbit_dist ? 0.6 : 0
+
+3. Circle geometry: positions relative to the arena's center (keepIn, noStack, addEnemy)
+anon_67940662 - https://discussions.unity.com/t/keeping-object-inside-the-circle/433421 - thing.x = cx + (thing.x - cx) / d * max_r
+ReversedVector - https://devforum.roblox.com/t/movement-within-a-circle/1399605 - if (d > max_r) {
+slicker.me - https://slicker.me/javascript/physics/physics_engine.htm - let push = (min_dist - d) / 2
+7z99 - https://devforum.roblox.com/t/choosing-coin-spawn-locations-in-a-hollow-circle-need-formulae/3050502 - let ang = Math.random() * Math.PI * 2
+
+4. Upgrade list with effects (upgrade_list, lvlUp, pickUpgrade)
+Rayquaza01 - https://itch.io/post/7905667 - this.picks = Phaser.Utils.Array.Shuffle(upgrade_list.slice()).slice(0, 3)
+ComicallyUnfunny - https://forum.godotengine.org/t/i-am-coding-a-roguelike-but-i-dont-know-how-to-get-the-upgrades-system-started/129138 - apply: player_tank => player_tank.spd *= 1.1
+
+5. Finding sources, consulting on how phase works, planning the overall structure of the code, and building this bibliography.
+Qwen 
