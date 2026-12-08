@@ -1,3 +1,4 @@
+// Configs
 const cfg = {
     w: 1280, h: 800,
     arena: 300,
@@ -43,6 +44,7 @@ const cfg = {
     lvl_boost: 1.05,
 }
 
+// A list of upgrades you get when you level up.
 const upgrade_list = [
     {
         name: 'Health',
@@ -74,8 +76,10 @@ const upgrade_list = [
     }
 ]
 
+// Your personal leaderboard. Will change this if I improve the game, should probably track level instead, with time being a negative.
 let best_time_list = []
 
+// Time formatting.
 function timeStr(ms) {
     let sec = Math.floor(ms / 1000)
     return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
@@ -86,6 +90,7 @@ class Play extends Phaser.Scene {
         super('play')
     }
 
+    // Initialization
     create() {
         this.makeTex()
         this.drawArena()
@@ -130,6 +135,7 @@ class Play extends Phaser.Scene {
         this.showStart()
     }
 
+    // Our main game loop
     update(now, dt) {
         if (this.state != 'play') return
         this.run_time += dt
@@ -157,6 +163,7 @@ class Play extends Phaser.Scene {
         this.drawGui()
     }
 
+    // Draw player stats
     drawGui() {
         let player_tank = this.player_tank
         let g = this.bars
@@ -174,12 +181,14 @@ class Play extends Phaser.Scene {
         this.timeTxt.setText(timeStr(this.run_time))
     }
 
+    // Draw the leaderboard
     drawTop() {
         let lines = ['Top times']
         for (let i = 0; i < 3; i++) lines.push((i + 1) + '.  ' + (best_time_list[i] != null ? timeStr(best_time_list[i]) : '--'))
         this.topTxt.setText(lines.join('\n'))
     }
 
+    // Prep character textures
     makeTex() {
         let g = this.add.graphics()
 
@@ -217,6 +226,7 @@ class Play extends Phaser.Scene {
         g.destroy()
     }
 
+    // Drawing the arena
     drawArena() {
         let cx = cfg.w / 2
         let cy = cfg.h / 2
@@ -241,6 +251,7 @@ class Play extends Phaser.Scene {
         g.strokeCircle(cx, cy, cfg.arena)
     }
 
+    // Player spawn
     makeTank() {
         let player_tank = this.add.image(cfg.w / 2, cfg.h / 2, 'tank')
         player_tank.rotation = -Math.PI / 2
@@ -254,6 +265,7 @@ class Play extends Phaser.Scene {
         this.player_tank = player_tank
     }
 
+    // Point tank towards mouse, wasd moves relative to mouse position.
     moveAndAim(dt) {
         let k = this.keys
         let player_tank = this.player_tank
@@ -283,6 +295,7 @@ class Play extends Phaser.Scene {
         this.keepIn(player_tank, cfg.arena - cfg.player_radius)
     }
 
+    // Check collision for the arena wall
     keepIn(thing, max_r) {
         let cx = cfg.w / 2
         let cy = cfg.h / 2
@@ -293,6 +306,7 @@ class Play extends Phaser.Scene {
         }
     }
 
+    // Player attack
     shoot(dt) {
         this.player_gun_countdown -= dt
         if (this.keys.SPACE.isDown && this.player_gun_countdown <= 0) {
@@ -301,6 +315,7 @@ class Play extends Phaser.Scene {
         }
     }
 
+    // Player attack animation (basic attack, I have ideas to add more later)
     fireGun() {
         let player_tank = this.player_tank
         let b = this.add.image(player_tank.x + Math.cos(player_tank.rotation) * 14, player_tank.y + Math.sin(player_tank.rotation) * 14, 'shot')
@@ -311,6 +326,7 @@ class Play extends Phaser.Scene {
         this.player_shots.push(b)
     }
 
+    // Bullet ai
     updateShots(dt) {
         let sec = dt / 1000
         let cx = cfg.w / 2
@@ -335,6 +351,7 @@ class Play extends Phaser.Scene {
         })
     }
 
+    // Enemy hit behavior
     hitEnemy(b, e) {
         b.hit_list.push(e)
         e.hp -= this.player_tank.dmg
@@ -349,16 +366,19 @@ class Play extends Phaser.Scene {
         return b.pierce_left < 0
     }
 
+    // Destroy an enemy
     killIt(e) {
         e.destroy()
         this.mobs = this.mobs.filter(other => other != e)
     }
 
+    // Adding xp to the player
     addXp(amount) {
         this.xp += amount
         if (this.xp >= this.xp_need) this.lvlUp()
     }
 
+    // Increasing the player level.
     lvlUp() {
         this.xp -= this.xp_need
         this.lvl++
@@ -399,6 +419,7 @@ class Play extends Phaser.Scene {
         })
     }
 
+    // Adding an upgrade to player stats
     pickUpgrade(i) {
         this.picks[i].apply(this.player_tank)
         for (let piece of this.pickUi) piece.destroy()
@@ -406,6 +427,7 @@ class Play extends Phaser.Scene {
         if (this.xp >= this.xp_need) this.lvlUp()
     }
 
+    // Player touched by enemy
     touched(e) {
         let player_tank = this.player_tank
         if (this.time.now < player_tank.invuln_time) {
@@ -418,6 +440,7 @@ class Play extends Phaser.Scene {
         this.killIt(e)
     }
 
+    // takes damage
     hurt(dmg) {
         let player_tank = this.player_tank
         player_tank.hp -= dmg
@@ -425,6 +448,7 @@ class Play extends Phaser.Scene {
         if (player_tank.hp <= 0) this.die()
     }
 
+    // Start menu.
     showStart() {
         this.state = 'start'
         let txt = this.add.text(cfg.w / 2, cfg.h / 2 - 60, 'Press Space to start', {
@@ -438,6 +462,7 @@ class Play extends Phaser.Scene {
         })
     }
 
+    // Pause the game with 'P'.
     togglePause() {
         if (this.state == 'play') {
             this.state = 'pause'
@@ -451,6 +476,7 @@ class Play extends Phaser.Scene {
         }
     }
 
+    // Player death behavior
     die() {
         if (this.state == 'dead') return
         this.state = 'dead'
@@ -472,12 +498,14 @@ class Play extends Phaser.Scene {
         this.time.delayedCall(2500, () => this.scene.restart())
     }
 
+    // Update the leaderboard
     addScore(run_time) {
         best_time_list.push(run_time)
         best_time_list.sort((x, y) => y - x)
         best_time_list = best_time_list.slice(0, 3)
     }
 
+    // Spawn enemies
     spawn(dt) {
         this.spawn_countdown -= dt
         if (this.spawn_countdown > 0) return
@@ -488,6 +516,7 @@ class Play extends Phaser.Scene {
         this.addEnemy(this.pickType())
     }
 
+    // Decides which enemy type to spawn, semi randomly.
     pickType() {
         let list = ['circ']
         if (this.lvl >= cfg.triLvl) list.push('tri')
@@ -495,6 +524,7 @@ class Play extends Phaser.Scene {
         return Phaser.Utils.Array.GetRandom(list)
     }
 
+    // Spawn an enemy, with stats based on level
     addEnemy(kind) {
         let stats = cfg[kind]
         let lvl_mult = Math.pow(cfg.lvl_boost, this.lvl - 1)
@@ -518,6 +548,7 @@ class Play extends Phaser.Scene {
         this.mobs.push(e)
     }
 
+    // Circle ai
     moveCircle(e, dt) {
         let sec = dt / 1000
         let a = Phaser.Math.Angle.Between(e.x, e.y, this.player_tank.x, this.player_tank.y)
@@ -525,6 +556,7 @@ class Play extends Phaser.Scene {
         e.y += Math.sin(a) * e.spd * sec
     }
 
+    // Triangle movement ai
     moveTri(e, dt) {
         let sec = dt / 1000
         let player_tank = this.player_tank
@@ -565,6 +597,17 @@ class Play extends Phaser.Scene {
         }
     }
 
+    // triangle combat ai
+    triShot(e) {
+        let b = this.add.image(e.x, e.y, 'enemy_shot')
+        b.vx = Math.cos(e.rotation) * e.shotSpd
+        b.vy = Math.sin(e.rotation) * e.shotSpd
+        b.dmg = e.shotDmg
+        b.inside = false
+        this.enemy_shots.push(b)
+    }
+
+    // square movement ai
     moveSquare(e, dt) {
         let sec = dt / 1000
         let a = Phaser.Math.Angle.Between(e.x, e.y, this.player_tank.x, this.player_tank.y)
@@ -580,15 +623,7 @@ class Play extends Phaser.Scene {
         e.rotation = Math.atan2(move_y, move_x)
     }
 
-    triShot(e) {
-        let b = this.add.image(e.x, e.y, 'enemy_shot')
-        b.vx = Math.cos(e.rotation) * e.shotSpd
-        b.vy = Math.sin(e.rotation) * e.shotSpd
-        b.dmg = e.shotDmg
-        b.inside = false
-        this.enemy_shots.push(b)
-    }
-
+    // Enemy bullet ai
     moveEnemyShots(dt) {
         let sec = dt / 1000
         let cx = cfg.w / 2
@@ -612,6 +647,7 @@ class Play extends Phaser.Scene {
         })
     }
 
+    // debounce the mobs
     noStack() {
         let list = this.mobs
         for (let i = 0; i < list.length; i++) {
