@@ -1,3 +1,5 @@
+//QWEN written code is clearly marked. Primarily used for tasks where math was more than I could resolve without help.
+//QWEN was also consulted when planning the overall structure of the code.
 // Configs
 const cfg = {
     w: 1280, h: 800,
@@ -45,6 +47,7 @@ const cfg = {
 }
 
 // A list of upgrades you get when you level up.
+// Heavily based off of work cited in biblio.
 const upgrade_list = [
     {
         name: 'Health',
@@ -231,22 +234,22 @@ class Play extends Phaser.Scene {
         let cx = cfg.w / 2
         let cy = cfg.h / 2
         let g = this.add.graphics()
-
+        
+        //QWEN
         for (let r = cfg.arena; r < cfg.ring; r += 2) {
             let alpha = 1 - (r - cfg.arena) / (cfg.ring - cfg.arena)
             g.lineStyle(2, 0x3a2a4a, alpha * 0.6)
             g.strokeCircle(cx, cy, r)
         }
-
         for (let i = 0; i < 900; i++) {
             let ang = Math.random() * Math.PI * 2
             let r = Phaser.Math.Between(cfg.arena, cfg.ring)
             g.fillStyle(0x6a4a8a, Math.random() * 0.5)
             g.fillCircle(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 1.5)
         }
-
         g.fillStyle(0x10141c)
         g.fillCircle(cx, cy, cfg.arena)
+        //QWEN-end
         g.lineStyle(1, 0xffffff, 0.8)
         g.strokeCircle(cx, cy, cfg.arena)
     }
@@ -266,43 +269,45 @@ class Play extends Phaser.Scene {
     }
 
     // Point tank towards mouse, wasd moves relative to mouse position.
+    // Originally, I had the tank turn left and right with A and D, and move forward and backward with W and S. I used qwen to change it so that the tank always faces the mouse, because aiming with A and D wasn't fun.
     moveAndAim(dt) {
         let k = this.keys
         let player_tank = this.player_tank
         let sec = dt / 1000
         let mouse = this.input.activePointer
-
+        //QWEN
         player_tank.rotation = Phaser.Math.Angle.Between(player_tank.x, player_tank.y, mouse.worldX, mouse.worldY)
-
+        //QWEN-end
         let fwd = 0
         let side = 0
         if (k.W.isDown) fwd += 1
         if (k.S.isDown) fwd -= 1
         if (k.D.isDown) side += 1
         if (k.A.isDown) side -= 1
-
+        //QWEN
         let len = Math.hypot(fwd, side)
         if (len > 0) {
             fwd /= len
             side /= len
         }
-
+        
         let cos = Math.cos(player_tank.rotation)
         let sin = Math.sin(player_tank.rotation)
         player_tank.x += (cos * fwd - sin * side) * player_tank.spd * sec
         player_tank.y += (sin * fwd + cos * side) * player_tank.spd * sec
-
+        //QWEN-end
         this.keepIn(player_tank, cfg.arena - cfg.player_radius)
     }
-
     // Check collision for the arena wall
     keepIn(thing, max_r) {
         let cx = cfg.w / 2
         let cy = cfg.h / 2
         let d = Phaser.Math.Distance.Between(cx, cy, thing.x, thing.y)
         if (d > max_r) {
+            //QWEN
             thing.x = cx + (thing.x - cx) / d * max_r
             thing.y = cy + (thing.y - cy) / d * max_r
+            //QWEN-end
         }
     }
 
@@ -359,8 +364,10 @@ class Play extends Phaser.Scene {
             this.killIt(e)
             this.addXp(e.xp)
         } else {
+            // QWEN
             e.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL)
             this.time.delayedCall(80, () => e.clearTint())
+            // QWEN-end
         }
         b.pierce_left--
         return b.pierce_left < 0
@@ -424,6 +431,7 @@ class Play extends Phaser.Scene {
         this.picks[i].apply(this.player_tank)
         for (let piece of this.pickUi) piece.destroy()
         this.state = 'play'
+        //QWEN - Recommended this line, added it to be safe though I think it's impossible for it to be called.
         if (this.xp >= this.xp_need) this.lvlUp()
     }
 
@@ -529,8 +537,10 @@ class Play extends Phaser.Scene {
         let stats = cfg[kind]
         let lvl_mult = Math.pow(cfg.lvl_boost, this.lvl - 1)
         let ang = Math.random() * Math.PI * 2
+        //QWEN
         let r = Phaser.Math.Between(cfg.arena + 10, cfg.ring - 10)
         let e = this.add.image(cfg.w / 2 + Math.cos(ang) * r, cfg.h / 2 + Math.sin(ang) * r, kind)
+        //QWEN-end
         e.kind = kind
         e.r = stats.r
         e.hp = stats.hp * lvl_mult
@@ -555,16 +565,17 @@ class Play extends Phaser.Scene {
         e.x += Math.cos(a) * e.spd * sec
         e.y += Math.sin(a) * e.spd * sec
     }
-
+   
     // Triangle movement ai
+    // Heavily relied on qwen for this: had difficulty making it rotate toward the player and slide along the wall
     moveTri(e, dt) {
         let sec = dt / 1000
         let player_tank = this.player_tank
         let cx = cfg.w / 2
         let cy = cfg.h / 2
+         //QWEN
         let a = Phaser.Math.Angle.Between(e.x, e.y, player_tank.x, player_tank.y)
         e.rotation = a
-
         let d = Phaser.Math.Distance.Between(e.x, e.y, player_tank.x, player_tank.y)
         let toward = d > cfg.arena ? 1 : -1
         if (Math.abs(d - cfg.arena) < 2) toward = 0
@@ -585,7 +596,7 @@ class Play extends Phaser.Scene {
             move_x = slide_x
             move_y = slide_y
         }
-
+        //QWEN-end
         e.x += move_x * e.spd * sec
         e.y += move_y * e.spd * sec
         this.keepIn(e, wall)
@@ -596,7 +607,6 @@ class Play extends Phaser.Scene {
             e.shot_countdown = 1000 / cfg.tri.fire_rate
         }
     }
-
     // triangle combat ai
     triShot(e) {
         let b = this.add.image(e.x, e.y, 'enemy_shot')
@@ -606,7 +616,8 @@ class Play extends Phaser.Scene {
         b.inside = false
         this.enemy_shots.push(b)
     }
-
+    //QWEN
+    // I was entirely lost on how to make the square orbit the player. My original idea was for the square to be a support character, interfering with the player moreso than hurting them, but it's a lot more complicated to circle something than to move toward it.
     // square movement ai
     moveSquare(e, dt) {
         let sec = dt / 1000
@@ -614,6 +625,7 @@ class Play extends Phaser.Scene {
         let d = Phaser.Math.Distance.Between(e.x, e.y, this.player_tank.x, this.player_tank.y)
         let in_x = Math.cos(a)
         let in_y = Math.sin(a)
+        
         let pull = d > cfg.sq.orbit_dist ? 0.6 : 0
         let move_x = -in_y * e.orbit_dir + in_x * pull
         let move_y = in_x * e.orbit_dir + in_y * pull
@@ -622,7 +634,7 @@ class Play extends Phaser.Scene {
         e.y += move_y / len * e.spd * sec
         e.rotation = Math.atan2(move_y, move_x)
     }
-
+    //QWEN-end
     // Enemy bullet ai
     moveEnemyShots(dt) {
         let sec = dt / 1000
